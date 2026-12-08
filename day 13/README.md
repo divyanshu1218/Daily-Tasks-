@@ -1,24 +1,42 @@
-# Day 13 — Realtime campaign progress
+# Day 13 — Live campaign progress
 
-## Feature
+An executable donation-portal demo: donors can record a demo contribution and every authorized campaign dashboard receives the committed aggregate progress over WebSockets.
 
-Show campaign progress changes on the donation portal dashboard without requiring a page refresh. The database remains authoritative; realtime events update the display, not donation records.
+## Run locally
 
-## WebSocket contract
+Requires Node.js 20 or newer.
 
-Connect over `wss://` to `/ws`, authenticate with the portal's secure session cookie, then subscribe to a campaign. Omit `afterSequence` on the initial page load:
-
-```json
-{ "type": "campaign.progress.subscribe", "campaignId": "cmp_42", "afterSequence": 18 }
+```sh
+cd "day 13"
+npm install
+export SESSION_SECRET="$(node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))")"
+export DEMO_LOGIN_KEY="choose-a-local-demo-key"
+npm start
 ```
 
-If no cursor is supplied or it is outside the replay window, the server sends `campaign.progress.snapshot`. Otherwise it replays each missed `campaign.progress.updated` event in sequence order. It then streams new updates:
+Open [http://localhost:3000](http://localhost:3000) and sign in with `DEMO_LOGIN_KEY`. The login key creates an HttpOnly, SameSite session cookie; it is a local demo login, not a replacement for the portal's production identity provider. `ALLOWED_ORIGINS` is a comma-separated exact-origin allowlist and defaults to the two localhost URLs on port 3000.
+
+Run the unit and integration tests with:
+
+```sh
+npm test
+```
+
+## Realtime protocol
+
+Connect to `/ws` using the authenticated session cookie and an allowed `Origin`. Subscribe to a campaign; omit the cursor for an initial snapshot:
+
+```json
+{ "type": "campaign.progress.subscribe", "campaignId": "spring-relief", "afterSequence": 18 }
+```
+
+If the cursor is valid and in the replay window, the server sends each missed `campaign.progress.updated` event in sequence order. With no cursor or an unavailable cursor, it sends `campaign.progress.snapshot`. Both messages carry the aggregate state:
 
 ```json
 {
   "type": "campaign.progress.updated",
-  "eventId": "evt_01J...",
-  "campaignId": "cmp_42",
+  "eventId": "unique-event-id",
+  "campaignId": "spring-relief",
   "sequence": 19,
   "raisedAmountMinor": 1250000,
   "goalAmountMinor": 2000000,
@@ -28,24 +46,11 @@ If no cursor is supplied or it is outside the replay window, the server sends `c
 }
 ```
 
-Amounts are integer minor units, never floating-point values. The snapshot uses the same fields and event type `campaign.progress.snapshot`; its `sequence` is the latest committed campaign sequence. Events contain aggregate data only—never donor names, contact details, or payment information.
+Amounts are integer minor units. Messages contain campaign aggregates only—no donor identities or payment details.
 
-## Delivery and recovery decisions
+## Reliability and authorization decisions
 
-- Publish an update only after the donation transaction commits. Use a transactional outbox so a process restart cannot silently lose a committed progress update.
-- Assign a monotonically increasing `sequence` per campaign and a stable `eventId` per update. Keep a bounded replay window; on subscribe, replay events after `afterSequence` in order when available. Otherwise send a fresh snapshot and continue from its sequence.
-- The client remembers the latest applied sequence per campaign. Ignore an event whose `eventId` was already applied or whose sequence is not greater than the latest sequence. If the next sequence is not exactly latest + 1, pause applying deltas and resubscribe without `afterSequence` to request a fresh snapshot; never calculate totals by adding event amounts.
-- On disconnect, reconnect with exponential backoff and jitter (starting at 500 ms, capped at 30 s). Resubscribe with the last applied sequence. Reset the backoff after a successful connection. If the connection remains unavailable, keep the last values marked as stale and show the last update time; refresh by normal HTTP request when possible.
-- The portal's persisted campaign totals and sequence are the source of truth. A snapshot repairs gaps, stale state, and reconnects beyond the replay window.
-
-## Authorization
-
-- Require an authenticated portal session during the WebSocket handshake; use TLS and validate the `Origin` against the portal's allowed origins.
-- Authorize read access to the requested campaign on every subscription, not just at connection time. Reject unauthorized subscriptions without disclosing whether a campaign exists. Recheck or terminate subscriptions when the session expires or access is revoked.
-- Limit subscriptions per connection and apply normal connection/message rate limits. Do not put bearer tokens in URLs or log session credentials.
-
-## Setup and decisions
-
-This folder is a design deliverable and has no runtime dependencies. To implement it, connect the portal's donation-commit path to a transactional outbox, expose the authenticated `/ws` endpoint, and have the dashboard subscribe to the campaign currently being viewed. Keep the existing HTTP campaign endpoint for initial page load and fallback refresh.
-
-WebSockets are chosen for the dashboard's server-to-browser updates. Snapshot plus ordered replay makes reconnect behavior explicit; sequence checking and idempotent application make duplicates and delayed/out-of-order messages safe. No donor-level event is needed for this feature.
+- The donation handler validates the aggregate and writes the new totals, sequence, and bounded event journal to an atomically replaced local state file before broadcasting. The single-process demo restores that state and replay window after restart.
+- The browser applies only the next sequence. It ignores repeated event IDs and old sequences; on a gap, it pauses updates and requests a snapshot. It reconnects with exponential backoff and jitter (500 ms to 30 s), resubscribes from its last applied sequence, and labels retained values as potentially stale while disconnected.
+- HTTP snapshots and WebSocket subscriptions require a signed, unexpired session. Each campaign subscription is separately authorized; unknown and unauthorized campaigns return the same error. WebSocket handshakes and state-changing requests require an allowed `Origin`. The server limits payload size, subscriptions per connection, and session lifetime.
+- The local JSON state file is a single-process demo store, not a transactional donation database or multi-instance event bus. For production, connect the update to the donation database transaction and a transactional outbox, publish outbox events after commit, and fan them out across instances. Replace the demo login with the portal's existing identity provider and configure HTTPS/WSS, secure cookies, allowed origins, and authorization revocation.

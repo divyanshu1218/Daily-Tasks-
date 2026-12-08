@@ -1,0 +1,16 @@
+{
+  "name": "day-13-live-campaign-progress",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Authenticated WebSocket campaign progress demo",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

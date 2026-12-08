@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spring Relief Fund — live progress</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      body { margin: 0; background: #f4f7f5; color: #17231d; }
+      main { box-sizing: border-box; max-width: 46rem; margin: 3rem auto; padding: 2rem; }
+      section { margin: 1rem 0; padding: 1.5rem; border: 1px solid #d6e0d9; border-radius: 0.75rem; background: white; }
+      h1 { margin-top: 0; }
+      label { display: block; margin: 0.75rem 0 0.25rem; }
+      input, button { box-sizing: border-box; padding: 0.7rem; font: inherit; }
+      input { width: 100%; max-width: 22rem; }
+      button { margin-top: 0.8rem; cursor: pointer; }
+      progress { width: 100%; height: 1.1rem; }
+      .muted { color: #52635a; }
+      .status { font-weight: 600; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Spring Relief Fund</h1>
+      <p class="muted">Campaign progress updates live as donations are recorded.</p>
+
+      <section id="login-panel">
+        <form id="login-form">
+          <label for="login-key">Demo login key</label>
+          <input id="login-key" name="loginKey" type="password" autocomplete="current-password" required>
+          <button type="submit">Sign in</button>
+        </form>
+        <p id="login-error" role="alert"></p>
+      </section>
+
+      <section id="campaign-panel" hidden>
+        <p id="connection-status" class="status" aria-live="polite">Connecting…</p>
+        <p id="amounts"></p>
+        <progress id="campaign-progress" max="100" value="0" aria-label="Campaign goal progress"></progress>
+        <p id="donor-count"></p>
+        <p id="last-updated" class="muted"></p>
+        <form id="donation-form">
+          <label for="donation-amount">Record a demo donation (whole USD)</label>
+          <input id="donation-amount" name="amount" type="number" min="1" step="1" value="10" required>
+          <button type="submit">Record donation</button>
+        </form>
+        <p id="donation-error" role="alert"></p>
+      </section>
+    </main>
+    <script src="/progress-state.js"></script>
+    <script src="/client.js"></script>
+  </body>
+</html>
