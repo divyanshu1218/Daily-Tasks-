@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sales analytics — CSV import</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      body { margin: 0; background: #f3f6fb; color: #17243b; }
+      main { box-sizing: border-box; max-width: 52rem; margin: 3rem auto; padding: 2rem; }
+      section { margin: 1rem 0; padding: 1.5rem; border: 1px solid #d8e0ec; border-radius: 0.75rem; background: white; }
+      h1 { margin-top: 0; }
+      label { display: block; margin: 0.75rem 0 0.25rem; }
+      input, button { box-sizing: border-box; padding: 0.7rem; font: inherit; }
+      input { width: 100%; max-width: 25rem; }
+      button { margin-top: 0.8rem; cursor: pointer; }
+      .muted { color: #52627a; }
+      .status { min-height: 1.5em; font-weight: 600; }
+      .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; }
+      .metric { padding: 1rem; border-radius: 0.5rem; background: #f3f6fb; }
+      .metric strong { display: block; font-size: 1.3rem; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sales analytics</h1>
+      <p class="muted">Import a daily sales CSV to refresh sales totals and the visit-to-order conversion funnel.</p>
+
+      <section id="login-panel">
+        <form id="login-form">
+          <label for="login-key">Demo login key</label>
+          <input id="login-key" type="password" autocomplete="current-password" required>
+          <button type="submit">Sign in</button>
+        </form>
+        <p id="login-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="analytics-panel" hidden>
+        <h2>Import sales report</h2>
+        <p class="muted">CSV columns: <code>date,visitors,orders,revenue_minor</code>. Revenue is an integer in the currency's minor unit.</p>
+        <form id="upload-form">
+          <label for="sales-file">Daily sales CSV (maximum 1 MB)</label>
+          <input id="sales-file" type="file" accept=".csv,text/csv" required>
+          <button type="submit">Validate and import</button>
+        </form>
+        <p id="upload-status" class="status" role="status" aria-live="polite"></p>
+        <div id="metrics" class="metrics" hidden>
+          <div class="metric"><span>Sales</span><strong id="sales-total"></strong></div>
+          <div class="metric"><span>Visitors</span><strong id="visitor-total"></strong></div>
+          <div class="metric"><span>Orders</span><strong id="order-total"></strong></div>
+          <div class="metric"><span>Conversion</span><strong id="conversion-rate"></strong></div>
+        </div>
+        <p id="upload-id" class="muted"></p>
+        <h2>Your recent imports</h2>
+        <ul id="upload-list"></ul>
+      </section>
+    </main>
+    <script src="/client.js"></script>
+  </body>
+</html>
