@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resume screening assistant</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      body { margin: 0; background: #f3f6fb; color: #17243b; }
+      main { box-sizing: border-box; max-width: 64rem; margin: 2rem auto; padding: 1.5rem; }
+      section, article { margin: 1rem 0; padding: 1.25rem; border: 1px solid #d8e0ec; border-radius: 0.75rem; background: white; }
+      h1, h2, h3 { margin-top: 0; }
+      label { display: block; margin: 0.75rem 0 0.25rem; font-weight: 600; }
+      input, textarea, select, button { box-sizing: border-box; padding: 0.65rem; font: inherit; }
+      input, textarea, select { width: 100%; max-width: 42rem; }
+      textarea { min-height: 12rem; }
+      button { margin: 0.5rem 0.5rem 0 0; cursor: pointer; }
+      .layout { display: grid; grid-template-columns: minmax(15rem, 0.8fr) minmax(20rem, 1.2fr); gap: 1rem; }
+      .muted { color: #52627a; }
+      .status { min-height: 1.5em; font-weight: 600; }
+      .screening-item { display: block; width: 100%; text-align: left; }
+      .result { margin: 0.75rem 0; padding: 0.8rem; background: #f3f6fb; border-radius: 0.5rem; }
+      .result p { margin-bottom: 0; }
+      [hidden] { display: none !important; }
+      @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Resume screening assistant</h1>
+      <p class="muted">A local demo for structured evidence review. It does not rank or reject candidates. Do not enter real applicant data.</p>
+
+      <section id="login-panel">
+        <form id="login-form">
+          <label for="login-key">Demo login key</label>
+          <input id="login-key" type="password" autocomplete="current-password" required>
+          <button type="submit">Sign in</button>
+        </form>
+        <p id="login-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="assistant-panel" hidden>
+        <h2>Example structured rubric</h2>
+        <p id="criteria-version" class="muted"></p>
+        <ul id="criteria-list"></ul>
+        <p class="muted">Text matches are evidence leads, not proof. Missing information is not treated as a negative finding. Every result needs human review.</p>
+
+        <div class="layout">
+          <div>
+            <section>
+              <h2>Submit for review</h2>
+              <form id="screening-form">
+                <label for="candidate-ref">Non-identifying reference (optional)</label>
+                <input id="candidate-ref" maxlength="80" autocomplete="off" placeholder="e.g. demo-candidate-01">
+                <label for="resume-text">Resume text (max 40,000 characters)</label>
+                <textarea id="resume-text" maxlength="40000" required></textarea>
+                <button type="button" id="edge-case">Load contradictory-dates example</button>
+                <button type="submit">Queue screening</button>
+              </form>
+              <p id="screening-status" class="status" role="status" aria-live="polite"></p>
+            </section>
+            <section>
+              <h2>Screenings</h2>
+              <div id="screening-list"></div>
+            </section>
+          </div>
+          <div>
+            <section id="detail-panel">
+              <h2>Evidence and human review</h2>
+              <p id="empty-detail" class="muted">Select a screening to inspect its evidence and record a human disposition.</p>
+              <div id="screening-detail" hidden></div>
+              <form id="review-form" hidden>
+                <h3>Record your decision</h3>
+                <label for="review-outcome">Human disposition</label>
+                <select id="review-outcome" required>
+                  <option value="advance">Advance</option>
+                  <option value="request_information">Request more information</option>
+                  <option value="decline">Decline</option>
+                </select>
+                <label for="review-note">Reason (required)</label>
+                <textarea id="review-note" maxlength="1000" required></textarea>
+                <button type="submit">Save human review</button>
+              </form>
+              <p id="review-status" class="status" role="status" aria-live="polite"></p>
+              <h3 id="audit-heading" hidden>Audit history</h3>
+              <ul id="audit-list"></ul>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="/client.js"></script>
+  </body>
+</html>

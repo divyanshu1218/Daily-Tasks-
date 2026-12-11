@@ -1,0 +1,13 @@
+{
+  "name": "day-15-resume-screening-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Human-reviewed resume screening assistant demo",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
